@@ -47,10 +47,10 @@ written only after the batch has finished copying. Manifest shape:
 
 The app-side importer validates each filename, checks that the file is inside the
 App Group inbox, and enqueues its path through the existing upload manager after
-TeleDrive restores the signed-in account and loads the drive. The app removes the
-manifest after the files are accepted by the queue. Shared media files remain in
-the App Group inbox as a local copy; cleanup after upload completion is a later
-improvement.
+TeleDrive restores the signed-in account and loads the drive. The app keeps the manifest until every queued file reaches the successful
+`done` state. It then acknowledges the manifest, and the native bridge removes
+the manifest and its staged media files. If an upload fails or the app closes,
+the manifest and files stay in the inbox so the next app launch can retry.
 
 ## Current status
 
