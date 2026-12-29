@@ -18,7 +18,7 @@ file with the existing `addFilesToUploadQueue()` function.
    ShareExtension target. Enable `group.com.teledrive.app` on both.
 9. Set the extension deployment target to the same iOS minimum as TeleDrive.
 10. Embed the ShareExtension appex in the TeleDrive app's PlugIns build phase.
-11. Set the TeleDrive app target's Code Signing Entitlements to `src-tauri/ios/TeleDrive.entitlements` and the extension target's to `src-tauri/ios/ShareExtension/ShareExtension.entitlements`.
+11. Add the App Group entry from `src-tauri/ios/TeleDrive.entitlements` to the TeleDrive app's existing entitlements (merge it; do not remove other required entitlements). Set the extension target's Code Signing Entitlements to `src-tauri/ios/ShareExtension/ShareExtension.entitlements`.
 12. Sign both targets with the same Apple development team.
 
 ## Inbox contract
