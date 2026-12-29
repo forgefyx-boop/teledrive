@@ -86,5 +86,20 @@ public func teledrive_ios_ack_shared_import(_ manifestName: UnsafePointer<CChar>
     let inbox = root.appendingPathComponent(teleDriveInboxName, isDirectory: true)
     let manifest = inbox.appendingPathComponent(name).standardizedFileURL
     guard manifest.deletingLastPathComponent() == inbox.standardizedFileURL else { return }
+
+    // The frontend acknowledges a manifest only after every upload reaches
+    // "done", so its staged files can now be safely removed.
+    if let data = try? Data(contentsOf: manifest),
+       let decoded = try? JSONDecoder().decode(SharedImportManifest.self, from: data) {
+        for file in decoded.files {
+            guard !file.filename.isEmpty,
+                  file.filename == URL(fileURLWithPath: file.filename).lastPathComponent else {
+                continue
+            }
+            let fileURL = inbox.appendingPathComponent(file.filename).standardizedFileURL
+            guard fileURL.deletingLastPathComponent() == inbox.standardizedFileURL else { continue }
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+    }
     try? FileManager.default.removeItem(at: manifest)
 }
