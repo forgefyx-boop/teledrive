@@ -42,6 +42,7 @@ import {
 } from "./lib/storage/localIndexCache";
 import { listSavedAccounts } from "./lib/telegram/accounts";
 import { getStorageChannelId } from "./lib/telegram/channelManager";
+import { importPendingSharedFiles } from "./lib/upload/iosSharedImport";
 
 // Full-screen spinner fallback
 function LoadingFallback() {
@@ -134,6 +135,16 @@ function App() {
     void useEncryptionStore.getState().initFromVault();
     void useAppLockStore.getState().init();
     let active = true;
+    let driveReady = false;
+    const importSharedFiles = () => {
+      if (active && driveReady && document.visibilityState !== "hidden") {
+        void importPendingSharedFiles().catch((err) => {
+          logger.error("Could not import files shared to TeleDrive:", err);
+        });
+      }
+    };
+    window.addEventListener("focus", importSharedFiles);
+    document.addEventListener("visibilitychange", importSharedFiles);
     async function initSession() {
       try {
         setSplashProgress(25);
@@ -203,6 +214,8 @@ function App() {
                 setSplashProgress(100);
                 setIsRestoring(false);
                 await bootstrapTeleDrive(undefined, phoneNumber);
+                driveReady = true;
+                importSharedFiles();
               }
             } catch (err) {
               logger.error("Background session restoration/bootstrap failed:", err);
@@ -237,6 +250,9 @@ function App() {
     initSession();
     return () => {
       active = false;
+      driveReady = false;
+      window.removeEventListener("focus", importSharedFiles);
+      document.removeEventListener("visibilitychange", importSharedFiles);
     };
   }, []);
 
