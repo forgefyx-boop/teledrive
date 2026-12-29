@@ -7,9 +7,12 @@ import UniformTypeIdentifiers
 final class ShareViewController: UIViewController {
     private let appGroup = "group.com.teledrive.app"
     private let inboxName = "SharedImportInbox"
+    private var didStartReceiving = false
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        guard !didStartReceiving else { return }
+        didStartReceiving = true
         receiveSharedItems()
     }
 
