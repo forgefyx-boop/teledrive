@@ -11,6 +11,7 @@ use biometrics::{authenticate_device_owner, check_biometrics_available};
 mod desktop_settings;
 mod drag_out;
 mod ios_lazy_picker;
+mod ios_shared_imports;
 mod media_stream;
 mod proxy;
 pub mod webdav;
@@ -2373,6 +2374,8 @@ pub fn run() {
             ios_lazy_picker::ios_pick_photos_lazy,
             ios_lazy_picker::ios_prepare_lazy_photo,
             ios_lazy_picker::ios_release_lazy_photo,
+            ios_shared_imports::ios_list_shared_imports,
+            ios_shared_imports::ios_ack_shared_import,
             media_stream::register_media_stream,
             media_stream::unregister_media_stream,
             media_stream::push_media_stream_chunk,
