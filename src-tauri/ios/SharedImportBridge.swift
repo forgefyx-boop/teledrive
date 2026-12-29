@@ -59,9 +59,7 @@ public func teledrive_ios_list_shared_imports(
                     "size": size
                 ])
             }
-            if !files.isEmpty {
-                imports.append(["manifest": manifestURL.lastPathComponent, "files": files])
-            }
+            imports.append(["manifest": manifestURL.lastPathComponent, "files": files])
         }
         result = ["imports": imports]
     } catch {
