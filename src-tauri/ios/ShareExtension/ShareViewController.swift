@@ -50,9 +50,17 @@ final class ShareViewController: UIViewController {
 
         for provider in providers {
             group.enter()
-            let type = provider.registeredTypeIdentifiers
-                .compactMap { UTType($0) }
-                .first(where: { $0.conforms(to: .item) }) ?? .data
+            let registeredTypes = provider.registeredTypeIdentifiers.compactMap { UTType($0) }
+            // Prefer the actual media/document type over generic wrappers such
+            // as public.file-url. Some providers list the URL type first, which
+            // can otherwise make the extension copy a URL representation
+            // instead of the shared video/audio file.
+            let type = registeredTypes.first(where: {
+                $0.conforms(to: .movie) || $0.conforms(to: .audio) ||
+                $0.conforms(to: .image) || $0.conforms(to: .pdf)
+            }) ?? registeredTypes.first(where: { $0.conforms(to: .data) })
+              ?? registeredTypes.first(where: { $0.conforms(to: .item) })
+              ?? .data
 
             provider.loadFileRepresentation(forTypeIdentifier: type.identifier) {
                 sourceURL, error in
