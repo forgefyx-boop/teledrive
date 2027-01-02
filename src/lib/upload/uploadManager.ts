@@ -1357,10 +1357,11 @@ export async function ensureDroppedEmptyFolders(
 export function addFilesToUploadQueue(
   files: UploadQueueEntry[],
   baseFolderOverride?: string
-) {
+): string[] {
   const { addManyToQueue, currentFolder } = useFileStore.getState();
   const baseFolder = normalizeFolderPath(baseFolderOverride ?? currentFolder);
   const queuedItems: UploadItem[] = [];
+  const queuedIds: string[] = [];
   const emptyNames: string[] = [];
 
   for (const entry of files) {
@@ -1383,8 +1384,10 @@ export function addFilesToUploadQueue(
       continue;
     }
 
+    const queueId = Math.random().toString(36).substring(2, 11);
+    queuedIds.push(queueId);
     queuedItems.push({
-      id: Math.random().toString(36).substring(2, 11),
+      id: queueId,
       name: normalizedName,
       size: rawFile.size,
       progress: 0,
@@ -1413,4 +1416,5 @@ export function addFilesToUploadQueue(
     addManyToQueue(queuedItems);
     scheduleQueueKick();
   }
+  return queuedIds;
 }
